@@ -1,12 +1,25 @@
 # 智能粘贴 SmartPaste
 
-在 Windows 微信里按 **Ctrl+V**，长文本、代码和日志可以直接作为 TXT 附件粘贴。从 Windows 远程桌面或 VMware Workstation 复制的文件，也可以直接粘贴到聊天框，省去手动保存到桌面的步骤。
+**长文本和虚拟机文件，直接粘成微信附件。**
+
+在 Windows 微信里按 **Ctrl+V**，长文本、代码和日志可以直接作为 TXT 附件粘贴，不再刷屏。从 Windows 远程桌面或 VMware Workstation 复制的文件，也可以直接粘贴到聊天框，省去手动保存到桌面再拖进来的步骤。
+
+![操作示意，复制 42 行示例日志，在微信按 Ctrl+V 转为 TXT 附件](docs/demo.gif)
 
 **[下载 SmartPaste.exe](https://github.com/lixiaotian1998/SmartPaste/releases/latest/download/SmartPaste.exe)** · [查看版本记录](https://github.com/lixiaotian1998/SmartPaste/releases)
 
+单文件 EXE，无需安装。运行环境为 Windows 和 .NET Framework 4.8 或更高版本（[Windows 10 1903 及以后版本和 Windows 11 已预装](https://learn.microsoft.com/zh-cn/dotnet/framework/install/versions-and-dependencies)）。
+
+## 为什么用它
+
+- **不用学新快捷键**　还是 Ctrl+V，只在你指定的软件（默认微信）里生效，其他地方沿用原有粘贴方式。
+- **长文本不刷屏**　超过 1,000 字符或 30 行的文本自动变成 TXT 附件，保留原始换行和缩进，阈值可调。
+- **虚拟机文件直达聊天框**　远程桌面、VMware 里复制的文件，本机微信直接 Ctrl+V 成附件。
+- **不存剪贴板历史**　只在粘贴时判断和转换，临时文件在聊天软件保存完整副本后自动清理，不联网、不自动发送。
+
 ## 开始使用
 
-1. 将单文件 EXE 放到固定目录并运行。运行环境为 Windows 和 .NET Framework 4.8。
+1. 将单文件 EXE 放到固定目录并运行。
 2. 默认只对微信生效。要用于其他应用，在「生效软件」中启用对应程序，或点「添加软件」选择进程。
 3. 点「收起到托盘」，在目标应用的输入框中按 **Ctrl+V**。确认附件后自行发送。
 
@@ -34,7 +47,9 @@
 
 ## 临时文件与隐私
 
-SmartPaste 在本机识别粘贴快捷键，按生效软件列表决定是否转换。程序不会自动发送消息。配置和临时文件位于当前 Windows 用户目录。
+SmartPaste 使用全局键盘钩子检测 Ctrl+V，仅当前台窗口是「生效软件」列表中的程序时才处理粘贴内容，不记录、不保存其他按键。所有处理都在本机完成，不联网，不保存剪贴板历史，也不会自动发送消息。
+
+配置和临时文件位于当前 Windows 用户目录。
 
 | 路径 | 用途 |
 | --- | --- |
@@ -44,6 +59,8 @@ SmartPaste 在本机识别粘贴快捷键，按生效软件列表决定是否转
 微信输入框出现附件时，客户端可能还在读取文件。程序检测到微信或 QQ 已保存新的完整副本后，才清理对应的临时附件。对于未能确认副本的情况，程序会保留附件，待目标进程退出后再清理。VMware 自身的缓存和聊天软件保存的文件由各自管理。
 
 确认不再需要草稿时，也可以右键托盘图标选择「清理临时附件」。手动清理可能导致未发送的附件需要重新粘贴。
+
+> 程序未做代码签名，首次运行时 Windows SmartScreen 可能弹出提示。请先确认文件来自本仓库的 [Releases](https://github.com/lixiaotian1998/SmartPaste/releases)。确认信任该文件后，可选择「更多信息 → 仍要运行」，也可以按下面的步骤从源码自行构建。
 
 ## 从源码构建
 
@@ -62,3 +79,7 @@ SmartPaste 在本机识别粘贴快捷键，按生效软件列表决定是否转
 | [Attachments](src/Attachments) | 临时附件、完整副本识别和清理 |
 | [UI](src/UI) | WPF 设置窗口与样式 |
 | [IconBuilder.cs](tools/IconBuilder.cs) | 构建时绘制应用图标 |
+
+## 许可证
+
+[MIT](LICENSE)

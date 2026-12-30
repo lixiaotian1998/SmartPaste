@@ -1,7 +1,10 @@
-# Only source files, build inputs and the README belong in this repository.
+# Keep the repository limited to source, build inputs, docs and the license.
 *
 !/.gitignore
 !/README.md
+!/LICENSE
+!/docs/
+!/docs/demo.gif
 !/build.ps1
 !/src/
 !/src/**/
