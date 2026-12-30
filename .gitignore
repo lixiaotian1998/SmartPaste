@@ -1,0 +1,12 @@
+# Only source files, build inputs and the README belong in this repository.
+*
+!/.gitignore
+!/README.md
+!/build.ps1
+!/src/
+!/src/**/
+!/src/**/*.cs
+!/src/**/*.xaml
+!/src/app.manifest
+!/tools/
+!/tools/IconBuilder.cs

@@ -1,0 +1,113 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="Ink" Color="#19243B"/>
+  <SolidColorBrush x:Key="Quiet" Color="#64728B"/>
+  <SolidColorBrush x:Key="Blue" Color="#335FE4"/>
+  <SolidColorBrush x:Key="Line" Color="#DEE4EF"/>
+  <Style TargetType="TextBlock">
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+  </Style>
+  <Style TargetType="Window">
+    <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+    <Setter Property="Background" Value="#F5F7FB"/>
+    <Setter Property="UseLayoutRounding" Value="True"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
+  </Style>
+  <Style x:Key="Card" TargetType="Border">
+    <Setter Property="CornerRadius" Value="11"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="BorderBrush" Value="#E1E6EF"/>
+    <Setter Property="Background" Value="White"/>
+  </Style>
+  <Style TargetType="Button">
+    <Setter Property="Padding" Value="15,0"/>
+    <Setter Property="Height" Value="36"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+    <Setter Property="BorderBrush" Value="#D9E0EE"/>
+    <Setter Property="Background" Value="White"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="b" CornerRadius="7" BorderThickness="1" Padding="{TemplateBinding Padding}"
+                  Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}">
+            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" RecognizesAccessKey="True"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#7898FA"/></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="Opacity" Value=".72"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value=".5"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="Button" x:Key="Primary" BasedOn="{StaticResource {x:Type Button}}">
+    <Setter Property="Background" Value="{StaticResource Blue}"/>
+    <Setter Property="Foreground" Value="White"/>
+    <Setter Property="BorderBrush" Value="{StaticResource Blue}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#244CCA"/></Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType="TextBox">
+    <Setter Property="FontFamily" Value="Segoe UI"/>
+    <Setter Property="FontSize" Value="16"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+    <Setter Property="TextAlignment" Value="Center"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="Padding" Value="5,0"/>
+    <Setter Property="Height" Value="36"/>
+    <Setter Property="MaxLength" Value="7"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TextBox">
+          <Border x:Name="b" Background="#F8FAFE" CornerRadius="6" BorderThickness="1" BorderBrush="#D2DBEB">
+            <ScrollViewer x:Name="PART_ContentHost" Focusable="False"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#90A5D0"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Blue}"/><Setter TargetName="b" Property="Background" Value="White"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Switch" TargetType="CheckBox">
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="CheckBox">
+          <Grid Background="Transparent" Height="34" Width="44">
+            <Border x:Name="track" CornerRadius="12" Height="22" Width="40" Background="#CDD5E3">
+              <Ellipse x:Name="dot" Width="16" Height="16" Fill="White" Margin="3,0" HorizontalAlignment="Left"/>
+            </Border>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="track" Property="Background" Value="{StaticResource Blue}"/>
+              <Setter TargetName="dot" Property="HorizontalAlignment" Value="Right"/>
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="track" Property="Opacity" Value=".80"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Key" TargetType="Border">
+    <Setter Property="CornerRadius" Value="5"/>
+    <Setter Property="Background" Value="White"/>
+    <Setter Property="BorderThickness" Value="1,1,1,2"/>
+    <Setter Property="BorderBrush" Value="#D6DDEA"/>
+    <Setter Property="Padding" Value="6,1"/>
+    <Setter Property="Height" Value="23"/>
+  </Style>
+</ResourceDictionary>

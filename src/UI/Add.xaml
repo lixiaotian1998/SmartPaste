@@ -1,0 +1,17 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="添加软件" Width="437" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Style="{StaticResource {x:Type Window}}">
+  <StackPanel Margin="22,20,22,18">
+    <TextBlock Text="输入进程名，或从列表选择正在运行的软件" FontWeight="SemiBold"/>
+    <DockPanel Margin="0,12,0,0">
+      <Button x:Name="Browse" Content="浏览…" DockPanel.Dock="Right" Margin="8,0,0,0" Padding="13,0" Height="34"/>
+      <ComboBox x:Name="Process" IsEditable="True" IsTextSearchEnabled="True" Height="34" Padding="8,4" MaxDropDownHeight="240" VerticalContentAlignment="Center" AutomationProperties.Name="进程名"/>
+    </DockPanel>
+    <TextBlock x:Name="Info" FontSize="12" Foreground="{StaticResource Quiet}" Text="例如  Teams.exe" Margin="0,8,0,20"/>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+      <Button Content="取消" Width="80" IsCancel="True" Margin="0,0,8,0"/>
+      <Button x:Name="Ok" Style="{StaticResource Primary}" Content="添加" Width="80" IsDefault="True"/>
+    </StackPanel>
+  </StackPanel>
+</Window>
