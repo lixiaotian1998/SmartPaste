@@ -11,8 +11,8 @@ using Forms = System.Windows.Forms;
 [assembly: AssemblyTitle("智能粘贴")]
 [assembly: AssemblyProduct("智能粘贴")]
 [assembly: AssemblyDescription("长文本转 TXT、远程文件中转与临时附件清理")]
-[assembly: AssemblyVersion("1.1.3.0")]
-[assembly: AssemblyFileVersion("1.1.3.0")]
+[assembly: AssemblyVersion("1.1.4.0")]
+[assembly: AssemblyFileVersion("1.1.4.0")]
 
 namespace SmartPaste
 {
@@ -34,7 +34,8 @@ namespace SmartPaste
         Preferences preferences;
         Keyboard keyboard;
         RegisteredWaitHandle reopen;
-        bool dirty, disposed;
+        bool dirty, disposed, showing;
+        int showQueued;
 
         [STAThread]
         static int Main(string[] args)
@@ -88,7 +89,7 @@ namespace SmartPaste
             saver.Tick += delegate { Save(); };
             tray.Icon=Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
             menu.Items.Add(lastTransfer);
-            menu.Items.Add("打开设置",null,delegate { Show(); });
+            menu.Items.Add("打开设置",null,delegate { RequestShow(); });
             toggle.Click += delegate {
                 settings.Enabled=!settings.Enabled;
                 if (preferences!=null) preferences.Sync();
@@ -116,13 +117,14 @@ namespace SmartPaste
                 catch (Exception) { Alert("未能打开临时文件夹。"); }
             });
             menu.Items.Add(new Forms.ToolStripSeparator());
-            menu.Items.Add("退出",null,delegate { Exit(); });
+            menu.Items.Add("退出",null,delegate { app.Dispatcher.BeginInvoke(new Action(Exit)); });
             tray.ContextMenuStrip=menu;
-            tray.MouseClick += delegate(object sender,Forms.MouseEventArgs e) { if(e.Button==Forms.MouseButtons.Left) Show(); };
+            tray.MouseClick += delegate(object sender,Forms.MouseEventArgs e) { if(e.Button==Forms.MouseButtons.Left) RequestShow(); };
+            tray.MouseDoubleClick += delegate(object sender,Forms.MouseEventArgs e) { if(e.Button==Forms.MouseButtons.Left) RequestShow(); };
             Refresh();
             tray.Visible=true;
             reopen=ThreadPool.RegisterWaitForSingleObject(opened,delegate {
-                app.Dispatcher.BeginInvoke(new Action(Show));
+                RequestShow();
             },null,Timeout.Infinite,false);
             purge.Tick += delegate { Clean(); };
             purge.Start();
@@ -152,11 +154,25 @@ namespace SmartPaste
             }));
         }
 
+        void RequestShow()
+        {
+            if (disposed || Interlocked.CompareExchange(ref showQueued,1,0)!=0) return;
+            app.Dispatcher.BeginInvoke(new Action(delegate {
+                Interlocked.Exchange(ref showQueued,0);
+                Show();
+            }));
+        }
+
         void Show()
         {
-            if (disposed) return;
-            if (preferences==null) preferences=new Preferences(settings,Changed);
-            preferences.Show();
+            if (disposed || showing) return;
+            showing=true;
+            try
+            {
+                if (preferences==null) preferences=new Preferences(settings,Changed);
+                preferences.Show();
+            }
+            finally { showing=false; }
         }
 
         void Alert(string description)
@@ -191,6 +207,7 @@ namespace SmartPaste
 
         void Exit()
         {
+            if (disposed) return;
             if (preferences!=null) preferences.Close();
             Dispose();
             app.Shutdown();

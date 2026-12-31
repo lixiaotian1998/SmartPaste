@@ -1,0 +1,64 @@
+name: Build and Release
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build SmartPaste.exe
+        shell: pwsh
+        run: |
+          .\build.ps1
+          $exe = Get-Item -LiteralPath '.\artifacts\SmartPaste.exe'
+          $info = [Diagnostics.FileVersionInfo]::GetVersionInfo($exe.FullName)
+          Write-Host "Built $($exe.FullName) ($($exe.Length) bytes), FileVersion=$($info.FileVersion)"
+          if ($exe.Length -le 0) { throw 'SmartPaste.exe is empty.' }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -match '^v(\d+\.\d+\.\d+)$') {
+            $expected = "$($Matches[1]).0"
+            if ($info.FileVersion -ne $expected) {
+              throw "FileVersion '$($info.FileVersion)' does not match tag '$($env:GITHUB_REF_NAME)' (expected '$expected')."
+            }
+          }
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartPaste
+          path: artifacts/SmartPaste.exe
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [Console]::OutputEncoding = [Text.UTF8Encoding]::new()
+          $tag = $env:GITHUB_REF_NAME
+          $prev = $ErrorActionPreference
+          $ErrorActionPreference = 'Continue'
+          gh release view $tag *> $null
+          $exists = ($LASTEXITCODE -eq 0)
+          $ErrorActionPreference = $prev
+          if ($exists) {
+            gh release upload $tag 'artifacts\SmartPaste.exe' --clobber
+          }
+          else {
+            gh release create $tag 'artifacts\SmartPaste.exe' --title "智能粘贴 $tag" --notes-from-tag
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

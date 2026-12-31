@@ -47,6 +47,7 @@ namespace SmartPaste
         Window adding;
         bool valid = true;
         bool quitting;
+        bool showing;
 
         public static object Load(string name)
         {
@@ -153,10 +154,20 @@ namespace SmartPaste
 
         public void Show()
         {
-            if (adding != null) { adding.Activate(); return; }
-            if (!Window.IsVisible) Window.Show();
-            if (Window.WindowState == WindowState.Minimized) Window.WindowState = WindowState.Normal;
-            Window.Activate();
+            if (showing || quitting) return;
+            showing = true;
+            try
+            {
+                if (adding != null)
+                {
+                    if (adding.IsVisible) adding.Activate();
+                    return;
+                }
+                if (!Window.IsVisible) Window.Show();
+                if (Window.WindowState == WindowState.Minimized) Window.WindowState = WindowState.Normal;
+                Window.Activate();
+            }
+            finally { showing = false; }
         }
 
         void Hide()
@@ -280,44 +291,50 @@ namespace SmartPaste
 
         void Add()
         {
+            if (adding != null)
+            {
+                if (adding.IsVisible) adding.Activate();
+                return;
+            }
             Window dialog = (Window)Load("Add");
-            dialog.Owner=Window;
-            var combo=(ComboBox)dialog.FindName("Process");
-            var info=(TextBlock)dialog.FindName("Info");
-            var paths=Programs();
-            combo.ItemsSource=paths.Keys.OrderBy(s=>s).ToList();
-            ((Button)dialog.FindName("Browse")).Click += delegate {
-                var browser=new OpenFileDialog { Title="选择应用程序",Filter="应用程序 (*.exe)|*.exe",CheckFileExists=true };
-                if (browser.ShowDialog(dialog)!=true) return;
-                string file=Path.GetFileName(browser.FileName);
-                paths[file]=browser.FileName;
-                combo.Text=file;
-            };
-            Target added=null;
-            ((Button)dialog.FindName("Ok")).Click += delegate {
-                string file=Target.Normalize(combo.Text);
-                if (file==null || String.Equals(file,Path.GetFileName(Assembly.GetExecutingAssembly().Location),StringComparison.OrdinalIgnoreCase))
-                {
-                    info.Text="请选择其他软件，或填写有效的进程名。";
-                    info.Foreground=Brushes.Firebrick;
-                    return;
-                }
-                added=settings.Find(file);
-                if (added==null)
-                {
-                    string path;
-                    paths.TryGetValue(file,out path);
-                    string name=Path.GetFileNameWithoutExtension(file);
-                    added=new Target(name,file,true,false,path);
-                    settings.Apps.Add(added);
-                }
-                added.Active=true;
-                dialog.DialogResult=true;
-            };
-            dialog.ContentRendered += delegate { combo.Focus(); };
             adding=dialog;
             try
             {
+                dialog.Owner=Window;
+                var combo=(ComboBox)dialog.FindName("Process");
+                var info=(TextBlock)dialog.FindName("Info");
+                var paths=Programs();
+                combo.ItemsSource=paths.Keys.OrderBy(s=>s).ToList();
+                ((Button)dialog.FindName("Browse")).Click += delegate {
+                    var browser=new OpenFileDialog { Title="选择应用程序",Filter="应用程序 (*.exe)|*.exe",CheckFileExists=true };
+                    if (browser.ShowDialog(dialog)!=true) return;
+                    string file=Path.GetFileName(browser.FileName);
+                    paths[file]=browser.FileName;
+                    combo.Text=file;
+                };
+                Target added=null;
+                ((Button)dialog.FindName("Ok")).Click += delegate {
+                    string file=Target.Normalize(combo.Text);
+                    if (file==null || String.Equals(file,Path.GetFileName(Assembly.GetExecutingAssembly().Location),StringComparison.OrdinalIgnoreCase))
+                    {
+                        info.Text="请选择其他软件，或填写有效的进程名。";
+                        info.Foreground=Brushes.Firebrick;
+                        return;
+                    }
+                    added=settings.Find(file);
+                    if (added==null)
+                    {
+                        string path;
+                        paths.TryGetValue(file,out path);
+                        string name=Path.GetFileNameWithoutExtension(file);
+                        added=new Target(name,file,true,false,path);
+                        settings.Apps.Add(added);
+                    }
+                    added.Active=true;
+                    dialog.DialogResult=true;
+                };
+                dialog.ContentRendered += delegate { combo.Focus(); };
+                if (quitting) return;
                 if (dialog.ShowDialog()==true)
                 {
                     RenderApps();

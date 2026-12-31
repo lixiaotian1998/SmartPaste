@@ -13,3 +13,6 @@
 !/src/app.manifest
 !/tools/
 !/tools/IconBuilder.cs
+!/.github/
+!/.github/workflows/
+!/.github/workflows/release.yml
